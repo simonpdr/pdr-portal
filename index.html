@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PDR Agency · Client Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root {
+  --navy:#1e2d5e; --navy-deep:#162247; --navy-mid:#2e3f72;
+  --peri:#7b8ec8; --peri-soft:#b8c4e0; --peri-bg:#8b9ccc;
+  --cream:#f4efe6; --cream-dark:#e8e1d6; --white:#ffffff;
+  --success:#6bbf8a; --danger:#e05c5c; --warn:#e8a84a;
+  --muted-navy:rgba(255,255,255,.52); --muted-cream:#6a7299;
+  --line-navy:rgba(255,255,255,.12); --line-cream:rgba(30,45,94,.13);
+}
+html,body{min-height:100vh;background:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--navy);}
+
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+.logo-box{border:2px solid var(--white);padding:8px 18px 6px;font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;letter-spacing:.12em;color:var(--white);line-height:1;}
+.logo-sub{font-size:10px;letter-spacing:.44em;color:var(--muted-navy);font-weight:500;text-transform:uppercase;margin-top:6px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--line-cream);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;}
+.spinner-sm{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--white);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
+
+/* LOGIN */
+#loginScreen{align-items:center;justify-content:center;padding:24px;background:var(--cream);}
+.login-card{background:var(--navy);border-radius:24px;padding:64px 40px 52px;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;animation:fadeUp .5s ease both;}
+.login-headline{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--white);line-height:1.3;margin-top:4px;}
+.login-sub-text{font-size:13px;color:var(--muted-navy);line-height:1.7;max-width:280px;}
+.login-form{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px;}
+.login-input{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:15px 18px;font-size:14px;color:var(--white);font-family:'DM Sans',sans-serif;outline:none;letter-spacing:.06em;transition:border-color .2s;width:100%;}
+.login-input::placeholder{color:rgba(255,255,255,.28);}
+.login-input:focus{border-color:rgba(255,255,255,.45);}
+.login-btn{background:var(--peri-bg);color:var(--white);border:none;border-radius:10px;padding:15px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:background .2s,transform .1s;}
+.login-btn:hover{background:#7b8ec8;}
+.login-btn:active{transform:scale(.98);}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.login-error{font-size:12px;color:#f4a0a0;min-height:16px;letter-spacing:.02em;}
+.admin-link{font-size:11px;color:rgba(255,255,255,.3);cursor:pointer;letter-spacing:.05em;text-decoration:underline;margin-top:4px;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.admin-link:hover{color:rgba(255,255,255,.6);}
+.powered{font-size:11px;color:rgba(255,255,255,.22);letter-spacing:.07em;}
+
+/* TOP NAV */
+.top-nav{background:var(--navy);padding:18px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+.nav-logo{display:flex;align-items:center;gap:12px;}
+.nav-logo .logo-box{font-size:20px;padding:5px 12px 3px;border-width:1.5px;}
+.nav-logo-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;letter-spacing:.28em;color:rgba(255,255,255,.9);text-transform:uppercase;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-pill{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:rgba(255,255,255,.88);border-radius:6px;padding:7px 14px;font-size:11px;font-weight:500;letter-spacing:.05em;}
+.nav-btn{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.55);border-radius:6px;padding:7px 12px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;letter-spacing:.05em;transition:all .2s;}
+.nav-btn:hover{color:var(--white);border-color:rgba(255,255,255,.4);}
+
+/* PAGE BODY */
+.page-body{padding:32px;display:flex;flex-direction:column;gap:28px;max-width:1100px;width:100%;margin:0 auto;animation:fadeUp .4s ease both;}
+.section-label{font-size:9px;text-transform:uppercase;letter-spacing:.24em;color:var(--muted-cream);font-weight:600;margin-bottom:14px;}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+.stat-card{background:var(--navy);border-radius:16px;padding:24px 22px;animation:fadeUp .4s ease both;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;line-height:1;color:var(--white);}
+.stat-val.accent{color:var(--peri-soft);}
+.stat-lbl{margin-top:8px;color:var(--muted-navy);font-size:12px;}
+
+/* TABLE */
+.table-card{background:var(--white);border:1px solid var(--line-cream);border-radius:16px;overflow:hidden;}
+.table-head{display:grid;padding:12px 22px;background:var(--navy);color:rgba(255,255,255,.45);font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;gap:8px;}
+.camp-head{grid-template-columns:2.5fr 1fr 1fr 1fr;}
+.lead-head{grid-template-columns:2fr 2.5fr 1fr 1fr;}
+.table-row{display:grid;padding:15px 22px;border-bottom:1px solid var(--line-cream);align-items:center;gap:8px;transition:background .15s;}
+.table-row:last-child{border-bottom:none;}
+.table-row:hover{background:#faf8f4;}
+.camp-row{grid-template-columns:2.5fr 1fr 1fr 1fr;}
+.lead-row{grid-template-columns:2fr 2.5fr 1fr 1fr;}
+.row-name{font-weight:600;font-size:13px;color:var(--navy);}
+.row-val{color:var(--muted-cream);font-size:13px;}
+
+.badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
+.badge.active   {background:rgba(107,191,138,.12);border:1px solid rgba(107,191,138,.28);color:#3a8a5c;}
+.badge.paused   {background:rgba(232,168,74,.12); border:1px solid rgba(232,168,74,.28); color:#9a6a10;}
+.badge.completed{background:var(--cream);border:1px solid var(--line-cream);color:var(--muted-cream);}
+
+.lead-name-cell{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;color:var(--navy);}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.tag-pill{display:inline-block;padding:5px 10px;border-radius:5px;background:var(--peri-bg);color:var(--white);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:8px;padding:9px 16px;font-weight:600;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:all .2s;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn-navy{background:var(--navy);color:var(--white);}
+.btn-navy:hover:not(:disabled){background:var(--navy-mid);}
+.btn-danger{background:#fdeaea;color:var(--danger);border:1px solid rgba(224,92,92,.25);}
+.btn-danger:hover:not(:disabled){background:#fbd5d5;}
+.btn-ghost{background:transparent;color:var(--muted-cream);border:1px solid var(--line-cream);}
+.btn-ghost:hover:not(:disabled){background:var(--cream);}
+.btn-success{background:rgba(107,191,138,.15);color:#2e7d52;border:1px solid rgba(107,191,138,.3);}
+.btn-success:hover:not(:disabled){background:rgba(107,191,138,.25);}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-select{background:var(--white);border:1px solid var(--line-cream);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--navy);font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;}
+
+/* STATES */
+.loading-state{padding:40px;text-align:center;color:var(--muted-cream);font-size:13px;letter-spacing:.05em;}
+.empty-state{padding:40px;text-align:center;color:var(--muted-cream);font-size:13px;}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:8px;margin-top:14px;justify-content:flex-end;}
+.page-btn{background:var(--white);border:1px solid var(--line-cream);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--navy);font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .15s;}
+.page-btn:hover{background:var(--cream);}
+.page-btn:disabled{opacity:.4;cursor:not-allowed;}
+.page-info{font-size:12px;color:var(--muted-cream);}
+
+/* FOOTER */
+.db-footer{background:var(--white);border-top:1px solid var(--line-cream);padding:14px 32px;display:flex;justify-content:space-between;align-items:center;color:var(--muted-cream);font-size:11px;letter-spacing:.04em;margin-top:auto;}
+
+/* ADMIN */
+.admin-card{background:var(--white);border:1px solid var(--line-cream);border-radius:16px;overflow:hidden;}
+.admin-card-header{background:var(--navy);padding:16px 22px;display:flex;justify-content:space-between;align-items:center;}
+.admin-card-title{color:rgba(255,255,255,.85);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;}
+
+.client-row{display:grid;grid-template-columns:1.8fr 1.4fr 1fr auto;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line-cream);align-items:center;}
+.client-row:last-child{border-bottom:none;}
+.client-row:hover{background:#faf8f4;}
+.client-name-label{font-weight:600;font-size:13px;color:var(--navy);}
+.client-meta{font-size:11px;color:var(--muted-cream);margin-top:2px;}
+.client-pass-display{font-size:12px;color:var(--muted-cream);font-family:monospace;background:var(--cream);padding:5px 10px;border-radius:6px;border:1px solid var(--line-cream);letter-spacing:.05em;}
+.client-actions{display:flex;gap:6px;justify-content:flex-end;}
+
+.add-form{padding:20px 22px;border-top:1px solid var(--line-cream);background:#faf8f4;display:none;flex-direction:column;gap:14px;}
+.add-form.open{display:flex;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.form-field{display:flex;flex-direction:column;gap:6px;}
+.form-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-cream);font-weight:600;}
+.form-input{background:var(--white);border:1px solid var(--line-cream);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--navy);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;width:100%;}
+.form-input:focus{border-color:var(--peri);}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;}
+.form-error{font-size:12px;color:var(--danger);}
+
+.inline-edit{display:none;grid-template-columns:1.8fr 1.4fr 1fr auto;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line-cream);align-items:center;background:#f0f3fa;}
+.inline-edit.open{display:grid;}
+
+.info-box{background:rgba(123,142,200,.1);border:1px solid rgba(123,142,200,.25);border-radius:12px;padding:16px 20px;font-size:12px;color:var(--navy);line-height:1.8;}
+.info-box strong{font-weight:600;}
+
+.supabase-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(107,191,138,.12);border:1px solid rgba(107,191,138,.28);color:#2e7d52;border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.04em;}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:var(--white);padding:12px 22px;border-radius:10px;font-size:13px;letter-spacing:.03em;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.error-toast{background:var(--danger);}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ══ LOGIN ════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active" style="align-items:center;justify-content:center;padding:24px;background:var(--cream);">
+  <div class="login-card">
+    <div>
+      <div class="logo-box">PDR</div>
+      <div class="logo-sub">Agency</div>
+    </div>
+    <div class="login-headline">Client Portal</div>
+    <p class="login-sub-text">Enter your access code to view your campaign dashboard and leads.</p>
+    <div class="login-form">
+      <input class="login-input" id="accessCode" type="password" placeholder="Access code" autocomplete="off"/>
+      <button class="login-btn" id="loginBtn" onclick="handleLogin()">Access Dashboard →</button>
+      <div class="login-error" id="loginError"></div>
+    </div>
+    <button class="admin-link" onclick="showScreen('adminLoginScreen')">Admin access</button>
+    <p class="powered">PDR Agency · Confidential</p>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ════════════════════════════════════ -->
+<div id="adminLoginScreen" class="screen" style="align-items:center;justify-content:center;padding:24px;background:var(--cream);">
+  <div class="login-card">
+    <div>
+      <div class="logo-box">PDR</div>
+      <div class="logo-sub">Agency</div>
+    </div>
+    <div class="login-headline">Admin Access</div>
+    <p class="login-sub-text">PDR staff only. This panel manages all client credentials.</p>
+    <div class="login-form">
+      <input class="login-input" id="adminCode" type="password" placeholder="Admin password" autocomplete="off"/>
+      <button class="login-btn" id="adminLoginBtn" onclick="handleAdminLogin()">Enter Admin Panel →</button>
+      <div class="login-error" id="adminError"></div>
+    </div>
+    <button class="admin-link" onclick="showScreen('loginScreen')">← Back to client login</button>
+  </div>
+</div>
+
+<!-- ══ ADMIN PANEL ════════════════════════════════════ -->
+<div id="adminScreen" class="screen">
+  <div class="top-nav">
+    <div class="nav-logo">
+      <div class="logo-box" style="font-size:20px;padding:5px 12px 3px;border-width:1.5px;">PDR</div>
+      <span class="nav-logo-name">Agency</span>
+    </div>
+    <div class="nav-right">
+      <span class="supabase-badge">● Supabase Connected</span>
+      <span class="nav-pill">Admin Panel</span>
+      <button class="nav-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <div class="info-box">
+      <strong>Cloud-powered credentials.</strong> Client access codes are stored in Supabase — changes you make here sync instantly across all devices. Add a client now and they can log in from anywhere within seconds. The dashboard data (campaigns + leads) still comes live from Airtable based on each client's name.
+    </div>
+
+    <div>
+      <div class="section-hdr">
+        <div class="section-label" style="margin-bottom:0;">Client Access Codes</div>
+        <button class="btn btn-navy" onclick="toggleAddForm()">+ Add Client</button>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <span class="admin-card-title">Active Clients</span>
+          <span id="clientCount" style="font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.05em;">Loading…</span>
+        </div>
+
+        <div class="add-form" id="addForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">Client Name in Airtable <span style="color:var(--danger)">*</span></label>
+              <input class="form-input" id="newClientName" type="text" placeholder="Must match exactly"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Access Code <span style="color:var(--danger)">*</span></label>
+              <input class="form-input" id="newClientPass" type="text" placeholder="e.g. acme2025"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Display Label (optional)</label>
+              <input class="form-input" id="newClientLabel" type="text" placeholder="e.g. Acme Corp — Main"/>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <span class="form-error" id="addFormError"></span>
+            <div class="form-actions">
+              <button class="btn btn-ghost" onclick="toggleAddForm()">Cancel</button>
+              <button class="btn btn-success" id="addClientBtn" onclick="addClient()">Add Client →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="clientList">
+          <div class="loading-state"><div class="spinner"></div><br>Loading clients from Supabase…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin access_code -->
+    <div>
+      <div class="section-label">Admin Settings</div>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <span class="admin-card-title">Change Admin Password</span>
+        </div>
+        <div style="padding:20px 22px;display:flex;flex-direction:column;gap:14px;">
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="form-field">
+              <label class="form-label">New Admin Password</label>
+              <input class="form-input" id="newAdminPass" type="password" placeholder="Enter new password"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Confirm Password</label>
+              <input class="form-input" id="confirmAdminPass" type="password" placeholder="Confirm new password"/>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="form-error" id="adminPassError"></span>
+            <button class="btn btn-navy" onclick="changeAdminPass()">Update Admin Password</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="db-footer">
+    <span>PDR Agency · Admin Panel</span>
+    <span id="adminFooter">—</span>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ════════════════════════════════════════ -->
+<div id="dashboardScreen" class="screen">
+  <div class="top-nav">
+    <div class="nav-logo">
+      <div class="logo-box" style="font-size:20px;padding:5px 12px 3px;border-width:1.5px;">PDR</div>
+      <span class="nav-logo-name">Agency</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-pill" id="clientPill">—</span>
+      <button class="nav-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div>
+      <div class="section-label">Overview</div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="spinner"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-label">Campaigns</div>
+      <div class="table-card">
+        <div class="table-head camp-head">
+          <div>Campaign</div><div>Launch Date</div><div>Leads</div><div>Status</div>
+        </div>
+        <div id="campaignsBody"><div class="loading-state"><div class="spinner"></div><br>Loading campaigns…</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-hdr">
+        <div class="section-label" style="margin-bottom:0;">Leads</div>
+        <button class="btn btn-navy" id="exportBtn" onclick="exportCSV()" disabled>↓ Export CSV</button>
+      </div>
+      <div class="filter-bar">
+        <select class="filter-select" id="filterCampaign" onchange="renderLeads()"><option value="">All campaigns</option></select>
+        <select class="filter-select" id="filterTag" onchange="renderLeads()"><option value="">All tags</option></select>
+      </div>
+      <div class="table-card">
+        <div class="table-head lead-head">
+          <div>Name</div><div>Email</div><div>Tag</div><div>Company</div>
+        </div>
+        <div id="leadsBody"><div class="loading-state"><div class="spinner"></div><br>Loading leads…</div></div>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <div class="db-footer">
+    <span>PDR Agency · Client Portal</span>
+    <span id="lastUpdated">—</span>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const WORKER_URL = 'https://pdr-airtable-proxy.simon-05c.workers.dev';
+
+const SUPABASE_URL    = 'https://oakekpyegdmruvqstald.supabase.co';
+const SUPABASE_KEY    = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ha2VrcHllZ2RtcnV2cXN0YWxkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MzEyNjgsImV4cCI6MjA5NTMwNzI2OH0.xVoqQzTZNafIL8fj7GhNto1iix30gUfgigO_PVRkQN8';
+const LEADS_PER_PAGE  = 20;
+
+function getAdminPass(){ return localStorage.getItem('pdr_admin_pass') || 'pdr-admin-2025'; }
+function saveAdminPass(p){ localStorage.setItem('pdr_admin_pass', p); }
+
+// ══════════════════════════════════════════════
+// SUPABASE HELPERS
+// ══════════════════════════════════════════════
+const SB_HEADERS = {
+  'Content-Type': 'application/json',
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY,
+  'Prefer': 'return=representation'
+};
+
+async function sbGet(table, query=''){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: SB_HEADERS });
+  if(!res.ok) throw new Error('Supabase GET failed: ' + res.status);
+  return res.json();
+}
+async function sbPost(table, body){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { method:'POST', headers: SB_HEADERS, body: JSON.stringify(body) });
+  if(!res.ok){ const e = await res.text(); throw new Error('Supabase POST failed: ' + e); }
+  return res.json();
+}
+async function sbPatch(table, id, body){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method:'PATCH', headers: SB_HEADERS, body: JSON.stringify(body) });
+  if(!res.ok) throw new Error('Supabase PATCH failed: ' + res.status);
+  return res.json();
+}
+async function sbDelete(table, id){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method:'DELETE', headers: SB_HEADERS });
+  if(!res.ok) throw new Error('Supabase DELETE failed: ' + res.status);
+}
+
+// ══════════════════════════════════════════════
+// SCREEN ROUTING
+// ══════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// CLIENT LOGIN
+// ══════════════════════════════════════════════
+document.getElementById('accessCode').addEventListener('keydown', e => { if(e.key==='Enter') handleLogin(); });
+
+async function handleLogin(){
+  const code = document.getElementById('accessCode').value.trim();
+  const btn  = document.getElementById('loginBtn');
+  const err  = document.getElementById('loginError');
+  if(!code){ err.textContent = 'Please enter your access code.'; return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-sm"></span>Checking…';
+  err.textContent = '';
+  try {
+    const clients = await sbGet('clients', `access_code=eq.${encodeURIComponent(code)}&limit=1`);
+    if(!clients.length){ err.textContent = 'Invalid access code. Please try again.'; return; }
+    const client = clients[0];
+    currentClient = client.name;
+    sessionStorage.setItem('pdr_client', JSON.stringify({ name: client.name, label: client.label || client.name }));
+    document.getElementById('clientPill').textContent = (client.label || client.name) + ' · Campaign View';
+    document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleString();
+    showScreen('dashboardScreen');
+    loadDashboard();
+  } catch(e){
+    err.textContent = 'Connection error. Please try again.';
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Access Dashboard →';
+  }
+}
+
+// ══════════════════════════════════════════════
+// ADMIN LOGIN
+// ══════════════════════════════════════════════
+document.getElementById('adminCode').addEventListener('keydown', e => { if(e.key==='Enter') handleAdminLogin(); });
+
+async function handleAdminLogin(){
+  const code = document.getElementById('adminCode').value.trim();
+  const btn  = document.getElementById('adminLoginBtn');
+  const err  = document.getElementById('adminError');
+  if(code !== getAdminPass()){ err.textContent = 'Incorrect admin password.'; return; }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-sm"></span>Loading…';
+  document.getElementById('adminCode').value = '';
+  document.getElementById('adminFooter').textContent = 'Session started: ' + new Date().toLocaleString();
+  showScreen('adminScreen');
+  await renderClientList();
+  btn.disabled = false;
+  btn.innerHTML = 'Enter Admin Panel →';
+}
+
+function logout(){
+  currentClient = null; allCampaigns = []; allLeads = []; currentPage = 1;
+  sessionStorage.removeItem('pdr_client');
+  document.getElementById('accessCode').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('adminCode').value = '';
+  document.getElementById('adminError').textContent = '';
+  document.getElementById('filterCampaign').innerHTML = '<option value="">All campaigns</option>';
+  document.getElementById('filterTag').innerHTML = '<option value="">All tags</option>';
+  showScreen('loginScreen');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN — CLIENT MANAGEMENT
+// ══════════════════════════════════════════════
+function toggleAddForm(){
+  const f = document.getElementById('addForm');
+  f.classList.toggle('open');
+  if(f.classList.contains('open')){ document.getElementById('newClientName').focus(); document.getElementById('addFormError').textContent=''; }
+}
+
+async function addClient(){
+  const name  = document.getElementById('newClientName').value.trim();
+  const pass  = document.getElementById('newClientPass').value.trim();
+  const label = document.getElementById('newClientLabel').value.trim();
+  const err   = document.getElementById('addFormError');
+  const btn   = document.getElementById('addClientBtn');
+  if(!name){ err.textContent='Client name is required.'; return; }
+  if(!pass) { err.textContent='Access code is required.'; return; }
+  btn.disabled=true; btn.innerHTML='<span class="spinner-sm"></span>Saving…';
+  try {
+    await sbPost('clients', { name, access_code: pass, label: label || name });
+    document.getElementById('newClientName').value='';
+    document.getElementById('newClientPass').value='';
+    document.getElementById('newClientLabel').value='';
+    err.textContent='';
+    document.getElementById('addForm').classList.remove('open');
+    await renderClientList();
+    showToast('Client added. They can log in immediately.');
+  } catch(e){
+    err.textContent = e.message.includes('unique') ? 'That access code is already in use.' : 'Failed to save. Try again.';
+    console.error(e);
+  } finally {
+    btn.disabled=false; btn.innerHTML='Add Client →';
+  }
+}
+
+async function deleteClient(id){
+  if(!confirm('Remove this client? They will lose access immediately.')) return;
+  try {
+    await sbDelete('clients', id);
+    await renderClientList();
+    showToast('Client removed.');
+  } catch(e){ showToast('Failed to remove client.', true); }
+}
+
+function openEdit(id, name, pass, label){
+  document.querySelectorAll('.inline-edit.open').forEach(el=>el.classList.remove('open'));
+  document.querySelectorAll('.client-row').forEach(el=>el.style.display='');
+  const editRow = document.getElementById('edit-'+id);
+  const mainRow = document.getElementById('row-'+id);
+  if(editRow && mainRow){
+    mainRow.style.display='none';
+    editRow.classList.add('open');
+    document.getElementById('edit-name-'+id).value  = name;
+    document.getElementById('edit-pass-'+id).value  = pass;
+    document.getElementById('edit-label-'+id).value = label;
+  }
+}
+
+function cancelEdit(id){
+  document.getElementById('edit-'+id).classList.remove('open');
+  document.getElementById('row-'+id).style.display='';
+}
+
+async function saveEdit(id){
+  const name  = document.getElementById('edit-name-'+id).value.trim();
+  const pass  = document.getElementById('edit-pass-'+id).value.trim();
+  const label = document.getElementById('edit-label-'+id).value.trim();
+  if(!name||!pass){ showToast('Name and access code are required.', true); return; }
+  try {
+    await sbPatch('clients', id, { name, access_code: pass, label: label||name });
+    await renderClientList();
+    showToast('Client updated.');
+  } catch(e){ showToast('Failed to update. Try again.', true); console.error(e); }
+}
+
+async function renderClientList(){
+  document.getElementById('clientList').innerHTML = '<div class="loading-state"><div class="spinner"></div><br>Loading…</div>';
+  try {
+    const clients = await sbGet('clients', 'order=id.asc');
+    document.getElementById('clientCount').textContent = clients.length + ' client' + (clients.length!==1?'s':'');
+    if(!clients.length){
+      document.getElementById('clientList').innerHTML='<div class="empty-state">No clients yet. Click "+ Add Client" to get started.</div>';
+      return;
+    }
+    document.getElementById('clientList').innerHTML = clients.map(c=>`
+      <div class="client-row" id="row-${c.id}">
+        <div>
+          <div class="client-name-label">${esc(c.name)}</div>
+          <div class="client-meta">${esc(c.label||c.name)}</div>
+        </div>
+        <div class="client-pass-display">🔑 ${esc(c.access_code)}</div>
+        <div style="font-size:12px;color:#3a8a5c;font-weight:600;">● Active</div>
+        <div class="client-actions">
+          <button class="btn btn-ghost" style="font-size:10px;padding:7px 12px;" onclick="openEdit(${c.id},'${esc(c.name)}','${esc(c.access_code)}','${esc(c.label||'')}')">Edit</button>
+          <button class="btn btn-danger" style="font-size:10px;padding:7px 12px;" onclick="deleteClient(${c.id})">Remove</button>
+        </div>
+      </div>
+      <div class="inline-edit" id="edit-${c.id}">
+        <div class="form-field">
+          <label class="form-label">Client Name</label>
+          <input class="form-input" id="edit-name-${c.id}" type="text"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Access Code</label>
+          <input class="form-input" id="edit-pass-${c.id}" type="text"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Label</label>
+          <input class="form-input" id="edit-label-${c.id}" type="text"/>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn btn-ghost" style="font-size:10px;padding:7px 10px;" onclick="cancelEdit(${c.id})">Cancel</button>
+          <button class="btn btn-success" style="font-size:10px;padding:7px 10px;" onclick="saveEdit(${c.id})">Save</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e){
+    document.getElementById('clientList').innerHTML='<div class="empty-state">⚠ Could not load clients from Supabase.</div>';
+    console.error(e);
+  }
+}
+
+function changeAdminPass(){
+  const np=document.getElementById('newAdminPass').value.trim();
+  const cp=document.getElementById('confirmAdminPass').value.trim();
+  const err=document.getElementById('adminPassError');
+  if(!np){ err.textContent='Password cannot be empty.'; return; }
+  if(np!==cp){ err.textContent='Passwords do not match.'; return; }
+  saveAdminPass(np);
+  document.getElementById('newAdminPass').value='';
+  document.getElementById('confirmAdminPass').value='';
+  err.textContent='';
+  showToast('Admin password updated.');
+}
+
+// ══════════════════════════════════════════════
+// AIRTABLE
+// ══════════════════════════════════════════════
+let currentClient=null, allCampaigns=[], allLeads=[], currentPage=1;
+
+async function fetchAllRecords(table, params=''){
+  let records=[], offset='';
+  do {
+    const urlParams = new URLSearchParams();
+    urlParams.set('table', table);
+    if (params) {
+      const p = new URLSearchParams(params);
+      for (const [k,v] of p.entries()) urlParams.set(k, v);
+    }
+    if (offset) urlParams.set('offset', offset);
+    const res = await fetch(`${WORKER_URL}?${urlParams.toString()}`);
+    if(!res.ok) throw new Error('Worker error '+res.status);
+    const d = await res.json();
+    records.push(...(d.records||[]));
+    offset = d.offset||'';
+  } while(offset);
+  return records;
+}
+
+async function loadDashboard(){
+  try {
+    const campFilter = encodeURIComponent(`{Client Company} = '${currentClient}'`);
+    const campRaw    = await fetchAllRecords('CAMPAIGNS', `filterByFormula=${campFilter}`);
+    allCampaigns = campRaw.map(r=>({
+      id:          r.id,
+      name:        r.fields['Campaign Name'] || '(Unnamed)',
+      leads:       r.fields['Lead Count'] || 0,
+      total:       r.fields['Total Contacts'] || '—',
+      conversion:  r.fields['Conversion Rate'] ? (r.fields['Conversion Rate'] * 100).toFixed(1) + '%' : '—',
+      launchDate:  r.fields['Launch Date'] ? new Date(r.fields['Launch Date']).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—',
+      status:      r.fields['Campaign Status'] || 'Active',
+    }));
+    const campIds = campRaw.map(r=>r.id);
+    const leadRaw = await fetchAllRecords('LEAD LAKE','');
+    allLeads = leadRaw
+      .filter(r=>(r.fields['Campaigns']||[]).some(id=>campIds.includes(id)))
+      .map(r=>({
+        firstName: r.fields['First Name']||'',
+        lastName:  r.fields['Last Name'] ||'',
+        fullName:  r.fields['Full Name'] || ((r.fields['First Name']||'')+' '+(r.fields['Last Name']||'')).trim()||'—',
+        email:     r.fields['Email Address']||'—',
+        company:   r.fields['Company']||'—',
+        tag:       Array.isArray(r.fields['LEAD TAGS'])?r.fields['LEAD TAGS'].join(', '):(r.fields['LEAD TAGS']||'—'),
+        campName:  r.fields['Campaign ID (from Campaigns)']?.[0]||'',
+      }));
+    renderStats(); renderCampaigns(); populateFilters(); renderLeads();
+  } catch(e){
+    console.error(e);
+    document.getElementById('campaignsBody').innerHTML='<div class="empty-state">⚠ Could not load data. Check your connection.</div>';
+    document.getElementById('leadsBody').innerHTML='<div class="empty-state">⚠ Could not load leads.</div>';
+  }
+}
+
+function renderStats(){
+  const active=allCampaigns.filter(c=>c.status.toLowerCase()==='active').length;
+  const paused=allCampaigns.filter(c=>c.status.toLowerCase()==='paused').length;
+  const completed=allCampaigns.filter(c=>c.status.toLowerCase()==='completed').length;
+  const totalLeads=allCampaigns.reduce((s,c)=>s+(parseInt(c.leads)||0),0);
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card" style="animation-delay:.05s"><div class="stat-val accent">${active}</div><div class="stat-lbl">Active Campaigns</div></div>
+    <div class="stat-card" style="animation-delay:.1s"><div class="stat-val">${totalLeads.toLocaleString()}</div><div class="stat-lbl">Leads Delivered</div></div>
+    <div class="stat-card" style="animation-delay:.15s"><div class="stat-val">${paused}</div><div class="stat-lbl">Paused</div></div>
+    <div class="stat-card" style="animation-delay:.2s"><div class="stat-val accent">${completed}</div><div class="stat-lbl">Completed</div></div>
+  `;
+}
+
+function renderCampaigns(){
+  if(!allCampaigns.length){ document.getElementById('campaignsBody').innerHTML='<div class="empty-state">No campaigns found for this client.</div>'; return; }
+  document.getElementById('campaignsBody').innerHTML=allCampaigns.map(c=>{
+    const sl=(c.status||'active').toLowerCase();
+    return `<div class="table-row camp-row">
+      <div class="row-name">${esc(c.name)}</div>
+      <div class="row-val">${c.launchDate||'—'}</div>
+      <div class="row-val">${c.leads||'—'}</div>
+      <div><span class="badge ${sl}">${esc(c.status)}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function populateFilters(){
+  const cs=document.getElementById('filterCampaign'); cs.innerHTML='<option value="">All campaigns</option>';
+  const ts=document.getElementById('filterTag');      ts.innerHTML='<option value="">All tags</option>';
+  [...new Set(allLeads.map(l=>l.campName).filter(Boolean))].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;cs.appendChild(o);});
+  [...new Set(allLeads.flatMap(l=>l.tag.split(', ')).filter(t=>t&&t!=='—'))].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;ts.appendChild(o);});
+}
+
+function getFilteredLeads(){
+  const cf=document.getElementById('filterCampaign').value;
+  const tf=document.getElementById('filterTag').value;
+  return allLeads.filter(l=>(!cf||l.campName===cf)&&(!tf||l.tag.includes(tf)));
+}
+
+function renderLeads(){
+  const f=getFilteredLeads(); currentPage=1; renderLeadsPage(f);
+  document.getElementById('exportBtn').disabled=f.length===0;
+}
+
+function renderLeadsPage(filtered){
+  if(!filtered.length){ document.getElementById('leadsBody').innerHTML='<div class="empty-state">No leads match the current filter.</div>'; document.getElementById('pagination').innerHTML=''; return; }
+  const totalPages=Math.ceil(filtered.length/LEADS_PER_PAGE);
+  const slice=filtered.slice((currentPage-1)*LEADS_PER_PAGE, currentPage*LEADS_PER_PAGE);
+  document.getElementById('leadsBody').innerHTML=slice.map(l=>{
+    const ini=((l.firstName[0]||'')+(l.lastName[0]||'')).toUpperCase()||l.fullName.slice(0,2).toUpperCase();
+    const tagHtml=l.tag&&l.tag!=='—'?`<span class="tag-pill">${esc(l.tag)}</span>`:'<span style="color:var(--muted-cream);font-size:12px;">—</span>';
+    return `<div class="table-row lead-row">
+      <div class="lead-name-cell"><div class="avatar">${ini}</div>${esc(l.fullName)}</div>
+      <div class="row-val">${esc(l.email)}</div>
+      <div>${tagHtml}</div>
+      <div class="row-val">${esc(l.company)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('pagination').innerHTML=totalPages>1?`
+    <button class="page-btn" onclick="changePage(-1)" ${currentPage===1?'disabled':''}>← Prev</button>
+    <span class="page-info">Page ${currentPage} of ${totalPages} · ${filtered.length} leads</span>
+    <button class="page-btn" onclick="changePage(1)"  ${currentPage===totalPages?'disabled':''}>Next →</button>
+  `:`<span class="page-info">${filtered.length} lead${filtered.length!==1?'s':''}</span>`;
+}
+
+function changePage(dir){
+  const f=getFilteredLeads();
+  currentPage=Math.max(1,Math.min(currentPage+dir,Math.ceil(f.length/LEADS_PER_PAGE)));
+  renderLeadsPage(f);
+}
+
+function exportCSV(){
+  const f=getFilteredLeads();
+  const csv=[['Full Name','Email','Company','Tag','Campaign'],...f.map(l=>[l.fullName,l.email,l.company,l.tag,l.campName])]
+    .map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`${currentClient.replace(/\s+/g,'_')}_leads_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;'); }
+
+let toastTimer;
+function showToast(msg,isError=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(isError?' error-toast':'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.className='';},3000);
+}
+
+// ══════════════════════════════════════════════
+// RESTORE SESSION ON REFRESH
+// ══════════════════════════════════════════════
+(function restoreSession(){
+  const saved = sessionStorage.getItem('pdr_client');
+  if(!saved) return;
+  try {
+    const client = JSON.parse(saved);
+    currentClient = client.name;
+    document.getElementById('clientPill').textContent = client.label + ' · Campaign View';
+    document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleString();
+    showScreen('dashboardScreen');
+    loadDashboard();
+  } catch(e){ sessionStorage.removeItem('pdr_client'); }
+})();
+</script>
+</body>
+</html>
